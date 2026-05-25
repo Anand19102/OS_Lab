@@ -1,7 +1,7 @@
 #include <stdio.h>
 
 int main() {
-    int n = 3, m = 2;
+    int n = 3, m = 2; 
 
     int allocation[3][2] = {
         {1, 0},
@@ -23,12 +23,15 @@ int main() {
     int safeSeq[3];
     int count = 0;
 
-    for (int i = 0; i < n; i++)
-        for (int j = 0; j < m; j++)
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < m; j++) {
             need[i][j] = max[i][j] - allocation[i][j];
+        }
+    }
 
-    for (int i = 0; i < m; i++)
+    for (int i = 0; i < m; i++) {
         work[i] = available[i];
+    }
 
     while (count < n) {
         int found = 0;
@@ -36,34 +39,39 @@ int main() {
             if (!finish[i]) {
                 int j;
                 for (j = 0; j < m; j++) {
-                    if (need[i][j] > work[j])
+                    if (need[i][j] > work[j]) {
                         break;
+                    }
                 }
 
                 if (j == m) {
-                    for (int k = 0; k < m; k++)
+                    for (int k = 0; k < m; k++) {
                         work[k] += allocation[i][k];
-
+                    }
                     safeSeq[count++] = i;
                     finish[i] = 1;
                     found = 1;
                 }
             }
         }
-        if (!found)
+        if (!found) {
             break;
+        }
     }
 
     if (count == n) {
         printf("System is in SAFE state\nSafe sequence: ");
-        for (int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++) {
             printf("P%d ", safeSeq[i]);
+        }
         printf("\n");
     } else {
         printf("System is in DEADLOCK (UNSAFE STATE)\nDeadlocked processes: ");
-        for (int i = 0; i < n; i++)
-            if (!finish[i])
+        for (int i = 0; i < n; i++) {
+            if (!finish[i]) {
                 printf("P%d ", i);
+            }
+        }
         printf("\n");
     }
 

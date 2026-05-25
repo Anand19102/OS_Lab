@@ -3,23 +3,25 @@
 #include <semaphore.h>
 #include <unistd.h>
 
-sem_t mutex;        
-sem_t rw_mutex;     
-sem_t queue;        
-int read_count = 0; 
+sem_t mutex;    
+sem_t rw_mutex; 
+sem_t queue;    
+
+int read_count = 0;
 
 void *reader(void *arg) {
     int id = *(int *)arg;
 
-    sem_wait(&queue);          
+    sem_wait(&queue); 
     sem_wait(&mutex);
 
     read_count++;
-    if (read_count == 1)
-        sem_wait(&rw_mutex);   
+    if (read_count == 1) {
+        sem_wait(&rw_mutex); 
+    }
 
     sem_post(&mutex);
-    sem_post(&queue);          
+    sem_post(&queue); 
 
     printf("Reader %d is READING\n", id);
     sleep(1);
@@ -27,8 +29,9 @@ void *reader(void *arg) {
 
     sem_wait(&mutex);
     read_count--;
-    if (read_count == 0)
-        sem_post(&rw_mutex);   
+    if (read_count == 0) {
+        sem_post(&rw_mutex); 
+    }
     sem_post(&mutex);
 
     return NULL;
@@ -37,8 +40,8 @@ void *reader(void *arg) {
 void *writer(void *arg) {
     int id = *(int *)arg;
 
-    sem_wait(&queue);          
-    sem_wait(&rw_mutex);       
+    sem_wait(&queue);    
+    sem_wait(&rw_mutex); 
 
     printf("\tWriter %d is WRITING\n", id);
     sleep(2);
@@ -51,21 +54,35 @@ void *writer(void *arg) {
 }
 
 int main() {
-    pthread_t readers[5], writers[5];
-    int id[5];
+    int num_readers, num_writers;
+
+    printf("Enter number of readers: ");
+    scanf("%d", &num_readers);
+    printf("Enter number of writers: ");
+    scanf("%d", &num_writers);
+
+    pthread_t readers[num_readers], writers[num_writers];
+    int r_id[num_readers], w_id[num_writers];
 
     sem_init(&mutex, 0, 1);
     sem_init(&rw_mutex, 0, 1);
     sem_init(&queue, 0, 1);
 
-    for (int i = 0; i < 5; i++) {
-        id[i] = i + 1;
-        pthread_create(&readers[i], NULL, reader, &id[i]);
-        pthread_create(&writers[i], NULL, writer, &id[i]);
+    for (int i = 0; i < num_readers; i++) {
+        r_id[i] = i + 1;
+        pthread_create(&readers[i], NULL, reader, &r_id[i]);
     }
 
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < num_writers; i++) {
+        w_id[i] = i + 1;
+        pthread_create(&writers[i], NULL, writer, &w_id[i]);
+    }
+
+    for (int i = 0; i < num_readers; i++) {
         pthread_join(readers[i], NULL);
+    }
+    
+    for (int i = 0; i < num_writers; i++) {
         pthread_join(writers[i], NULL);
     }
 
